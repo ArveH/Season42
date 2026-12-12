@@ -32,9 +32,9 @@ extension LibrarySchemaV2 {
         /// row chooses between them (ADR-0016).
         var releaseSlot: ReleaseSlot?
         var addedAt: Date = Date.distantPast
-        /// Watched At: when the user last moved through the series, by marking an episode
-        /// watched or by taking one back, or nil if they never have. The name is narrower than
-        /// what it holds: this is not when an episode was last seen (ADR-0014).
+        /// Last Activity: when the user last marked an episode watched, took one back or made
+        /// the Status Watching, or nil if they never have. The name is narrower than what it
+        /// holds: this is not when an episode was last seen (ADR-0014).
         var lastWatchedAt: Date?
 
         init(

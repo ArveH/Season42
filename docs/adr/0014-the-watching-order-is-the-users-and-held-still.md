@@ -120,3 +120,30 @@ row, and a series deleted there drops out at once. So, since #142, does a series
 the phone moves off Watching: the Watch App draws a Lapsed Row only for an answer given on the
 watch, so the undo sits on the row that was mis-tapped, and leaves out one lapsed elsewhere
 rather than holding a row it has no way to explain.
+
+## Addendum, 2026-12-12: becoming Watching is activity, and Watched At is now Last Activity
+
+A series added as Watching had no stamp, and a series without one sorts below every series that
+has one. So the series the user had just started landed at the bottom of the listing, under ones
+untouched for months. A series' Status becoming Watching now stamps it as well, whether it was
+added that way or set there later from any other Status. It tops the listing at the next re-take
+and stays there until another series has activity. The freeze is unchanged, and Title order makes
+no exception for a new series.
+
+The stamp had already widened from "last saw an episode" to "last moved through this series", and
+this widens it again, to "last did something with it". The glossary's name follows: Watched At is
+Last Activity, and the order's button reads Recent rather than "Last watched", which a series never
+watched would make untrue. The stored field, the remembered order's raw value and the export's key
+keep their names, so nothing the user has synced, chosen or exported changes shape.
+
+- **A separate "started watching" date** was rejected: a schema change to a synced store, to order
+  by the later of two dates where one will do.
+- **Falling back to the date added** for a series with no stamp was rejected: it misses the series
+  added as Planned long ago and started today. Series already Watching and never stamped are not
+  back-filled either; they stay at the bottom until touched.
+- **Pinning a new series on top until its first episode is watched** was rejected: one added and
+  never started would sit above those the user is working through.
+- **Exempting the undo of a mis-tapped Finished** was rejected: it needs the old stamp kept to
+  restore. The row holds still where it was mis-tapped, and has usually just been watched anyway.
+- **Counting a Position changed in the Edit form** was left out: the form is mostly for
+  corrections, and the row's buttons are how watching is recorded.

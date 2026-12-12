@@ -2,8 +2,9 @@
 /// raw value is what the choice is remembered as between launches, so a case is not renamed
 /// lightly.
 enum WatchingOrder: String, CaseIterable {
-    /// Most recently watched first — the order for working down what the user is mid-way
-    /// through.
+    /// Most recent activity first — the order for working down what the user is mid-way
+    /// through, with what they have just started on top. Named for what it was once limited
+    /// to, the raw value being what is remembered.
     case lastWatched
 
     /// Alphabetical — the order for finding one series among many.
@@ -12,7 +13,7 @@ enum WatchingOrder: String, CaseIterable {
     /// What the segmented control calls it.
     var label: String {
         switch self {
-        case .lastWatched: "Last watched"
+        case .lastWatched: "Recent"
         case .title: "Title"
         }
     }

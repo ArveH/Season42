@@ -24,7 +24,7 @@ extension LibrarySchemaV2 {
         var isWatched: Bool = false
         /// When the user last marked the movie watched, or nil if they never have. Un-marking
         /// leaves it alone, so a movie can be unwatched and still remember when it was seen —
-        /// unlike a Tracked Series' Watched At, which an un-watch now stamps: this one is a
+        /// unlike a Tracked Series' Last Activity, which an un-watch now stamps: this one is a
         /// fact about the film, and nothing orders by it (ADR-0014).
         var watchedAt: Date?
 

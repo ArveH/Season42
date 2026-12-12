@@ -445,7 +445,7 @@ struct SyncedRowRedrawTests {
 
     // MARK: - The Watching tab held still
 
-    /// A series watched on another device moves up the Last Watched order on its next re-take,
+    /// A series watched on another device moves up the Recent order on its next re-take,
     /// not under the user's thumb: the snapshot is persistent IDs, so it holds across the
     /// fresh objects a sync hands out (ADR-0014).
     @Test func theWatchingOrderStaysHeldStillWhenASyncLands() throws {

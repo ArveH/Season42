@@ -75,7 +75,7 @@ final class WatchingListing {
         retake()
     }
 
-    /// The order the store holds, or Last watched where it holds none it can read.
+    /// The order the store holds, or Recent where it holds none it can read.
     private static func storedOrder(in orderStore: any WatchingOrderStore) -> WatchingOrder {
         orderStore.read().flatMap(WatchingOrder.init(rawValue:)) ?? .lastWatched
     }
@@ -193,7 +193,7 @@ final class WatchingListing {
         }
     }
 
-    /// Most recently watched first. A Watched At stamp beats none, and series the stamps
+    /// Most recent activity first. A Last Activity stamp beats none, and series the stamps
     /// cannot separate come most recently added first.
     private static func byLastWatched(_ series: TrackedSeries, _ other: TrackedSeries) -> Bool {
         switch (series.lastWatchedAt, other.lastWatchedAt) {

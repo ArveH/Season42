@@ -126,6 +126,7 @@ final class Library {
             releaseSlot: draft.releaseSlot,
             addedAt: now()
         )
+        stampIfItBecameWatching(series, from: nil)
         context.insert(series)
         try context.save()
         reload()
@@ -325,7 +326,8 @@ final class Library {
     /// rule a new series does — including a season the original entry didn't have, which
     /// is the only way a returning series grows one — and a refused edit changes nothing.
     /// What the app stamps rather than the user types, `addedAt` and `lastWatchedAt`, is
-    /// left alone: renaming a series is not watching it.
+    /// left alone: renaming a series is not activity on it, and nor is correcting its
+    /// Position here. The one edit that stamps is the Status becoming Watching.
     ///
     /// The draft is the series whole: what it does not carry is cleared, not kept — and that
     /// holds when the series was changed on another device while the sheet was open, too:
@@ -351,7 +353,9 @@ final class Library {
         series.summary = draft.summary.trimmed
         series.poster = draft.poster
         series.seasons = draft.seasons
+        let previousStatus = series.status
         series.status = draft.status
+        stampIfItBecameWatching(series, from: previousStatus)
         series.position = draft.position
         series.streamingService = service.stillThere
         series.nextEpisodeDate = draft.nextEpisodeDate
@@ -418,7 +422,7 @@ final class Library {
         trackedSeries.filter { $0.status == .watching }
     }
 
-    /// Advances the Position by one episode and stamps the watch, rolling over into the
+    /// Advances the Position by one episode and stamps Last Activity, rolling over into the
     /// next season at a season boundary. Does nothing once the Position is at the last
     /// episode the series knows about — that is the app's cue to ask Finished or Waiting.
     func markNextEpisodeWatched(_ series: TrackedSeries) {
@@ -429,12 +433,12 @@ final class Library {
     }
 
     /// Steps the Position back one episode, across a season boundary where needed, and
-    /// back to nothing-watched at the very first episode, and stamps Watched At as an
-    /// advance does: the stamp says when the user last moved through the series, and this
-    /// is moving through it. The stamp used to be left alone so a mistap would not move the
-    /// series down the Watching list; the held-still Watching Order made that impossible,
-    /// and the old rule was leaving a series stamped with a watch the user had taken back
-    /// (ADR-0014).
+    /// back to nothing-watched at the very first episode, and stamps Last Activity as an
+    /// advance does: the stamp says when the user last did something with the series, and
+    /// this is doing something with it. The stamp used to be left alone so a mistap would
+    /// not move the series down the Watching list; the held-still Watching Order made that
+    /// impossible, and the old rule was leaving a series stamped with a watch the user had
+    /// taken back (ADR-0014).
     func unwatchLastEpisode(_ series: TrackedSeries) {
         guard let series = current(series), series.position != nil else { return }
         series.position = series.previousEpisode
@@ -442,12 +446,25 @@ final class Library {
         save()
     }
 
+    /// Stamps Last Activity on a series whose Status has just become Watching, so that one
+    /// the user has only now started tops the Watching listing at its next re-take with no
+    /// episode watched (ADR-0014). Only the change counts: a series that was Watching
+    /// already keeps the stamp it had, and no other Status stamps.
+    ///
+    /// - Parameter previous: the Status it had before, or nil for a series being added.
+    private func stampIfItBecameWatching(_ series: TrackedSeries, from previous: WatchStatus?) {
+        guard series.status == .watching, previous != .watching else { return }
+        series.lastWatchedAt = now()
+    }
+
     /// Sets the status the user picked — including the answer to Finished-or-Waiting. That
     /// takes a series out of `watching`, and not off the Watching tab: the row lapses where
     /// it stands until the listing is re-taken, which is `WatchingListing`'s to decide.
     func setStatus(_ status: WatchStatus, on series: TrackedSeries) {
         guard let series = current(series) else { return }
+        let previousStatus = series.status
         series.status = status
+        stampIfItBecameWatching(series, from: previousStatus)
         save()
     }
 
