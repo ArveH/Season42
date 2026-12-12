@@ -30,7 +30,6 @@ struct WatchingListView: View {
     var body: some View {
         NavigationStack {
             content
-                .navigationTitle("Watching")
         }
         // The listing is re-taken when the app launches and whenever it comes to the front,
         // and held still otherwise. There is no picker here, so each re-take also takes up
@@ -62,7 +61,9 @@ struct WatchingListView: View {
         } else {
             List {
                 if !listing.watchAppSeries.isEmpty {
-                    Section {
+                    // A heading and not a navigation title, which watchOS keeps pinned over the
+                    // rows as they scroll.
+                    Section("Watching") {
                         ForEach(listing.watchAppSeries) { series in
                             // Every Lapsed Row left in `watchAppSeries` was lapsed here.
                             if listing.isLapsed(series) {
