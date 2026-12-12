@@ -179,7 +179,11 @@ struct TrackedSeriesFormView: View {
             // The sheet opens over what the form holds and writes back nothing but a copy the
             // user asked for: what they do in there costs them the form only when they choose
             // to take something from it.
-            .sheet(isPresented: $isSearching) {
+            //
+            // `contents` is captured by name so that `body` itself reads the Title. A
+            // `TextField`'s binding is not a read, so without the capture typing a Title
+            // refreshes nothing and the sheet opens over the form as it was before it.
+            .sheet(isPresented: $isSearching) { [contents] in
                 SeriesSearchSheet(over: contents, series: series, onCopy: apply)
             }
             // Keep the Position inside the seasons and episodes entered so far.
