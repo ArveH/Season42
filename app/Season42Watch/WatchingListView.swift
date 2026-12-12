@@ -5,7 +5,7 @@ import SwiftUI
 /// `WatchingListing`, as on the phone; this view names things and draws them.
 ///
 /// A Watching row marks the next episode watched and, by a swipe, takes the last one back,
-/// through the same `Library` operations as the phone's row, so both stamp Watched At the
+/// through the same `Library` operations as the phone's row, so both stamp Last Activity the
 /// same way (ADR-0014). At the last known episode it asks Finished or Waiting instead, and
 /// answering lapses the row where it stands, offering Back to Watching. Nothing moves a row:
 /// the listing is held still until the next re-take, as on the phone. A series whose Status

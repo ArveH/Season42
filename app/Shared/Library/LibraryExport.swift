@@ -35,7 +35,7 @@ struct LibraryExport: Encodable {
         @NullWhenUnset var nextEpisodeDate: Date?
         @NullWhenUnset var releaseSlot: Slot?
         let addedAt: Date
-        /// Watched At (ADR-0014).
+        /// Last Activity (ADR-0014), under the name the export has always given it.
         @NullWhenUnset var watchedAt: Date?
 
         /// A Release Slot as its two stored parts, without the `hour` and `minute` a

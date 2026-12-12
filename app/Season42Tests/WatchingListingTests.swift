@@ -28,7 +28,7 @@ struct WatchingListingTests {
         #expect(listing.series.map(\.title) == ["Watching"])
     }
 
-    // MARK: - Last watched
+    // MARK: - Recent
 
     @Test func lastWatchedListsTheMostRecentlyWatchedSeriesFirst() throws {
         let orderStore = TestOrderStore()
@@ -53,7 +53,7 @@ struct WatchingListingTests {
         #expect(listing.series.map(\.title) == ["Severance", "Andor"])
     }
 
-    @Test func lastWatchedListsSeriesWithoutAStampBelowTheOnesWithOneMostRecentlyAddedFirst() throws {
+    @Test func lastWatchedListsSeriesNeverWatchedMostRecentlyAddedFirst() throws {
         let orderStore = TestOrderStore()
         let clock = TestClock()
         let library = try Library.inMemory(now: clock.now)
@@ -70,7 +70,126 @@ struct WatchingListingTests {
         #expect(listing.series.map(\.title) == ["Severance", "Newer", "Older"])
     }
 
+    // MARK: - Becoming Watching is activity
+
+    @Test func aSeriesAddedAsWatchingTopsTheListingUntilAnotherHasActivity() throws {
+        let clock = TestClock()
+        let library = try Library.inMemory(now: clock.now)
+        let andor = try library.addTrackedSeries(title: "Andor", seasons: [12], status: .watching)
+        clock.advance()
+        library.markNextEpisodeWatched(andor)
+        let listing = WatchingListing(library: library, orderStore: TestOrderStore())
+
+        clock.advance()
+        try library.addTrackedSeries(title: "Severance", seasons: [9], status: .watching)
+        listing.retake()
+
+        #expect(listing.series.map(\.title) == ["Severance", "Andor"])
+
+        clock.advance()
+        library.markNextEpisodeWatched(andor)
+        listing.retake()
+
+        #expect(listing.series.map(\.title) == ["Andor", "Severance"])
+    }
+
+    @Test(arguments: WatchStatus.allCases.filter { $0 != .watching })
+    func aSeriesSetToWatchingLaterTopsTheListingAtTheNextRetake(from status: WatchStatus) throws {
+        let clock = TestClock()
+        let library = try Library.inMemory(now: clock.now)
+        let fargo = try library.addTrackedSeries(title: "Fargo", seasons: [10], status: status)
+        let dark = try library.addTrackedSeries(title: "Dark", seasons: [10], status: status)
+        clock.advance()
+        try library.addTrackedSeries(title: "Andor", seasons: [12], status: .watching)
+        let listing = WatchingListing(library: library, orderStore: TestOrderStore())
+
+        clock.advance()
+        library.setStatus(.watching, on: fargo)
+        #expect(listing.series.map(\.title) == ["Andor", "Fargo"])
+        listing.retake()
+        #expect(listing.series.map(\.title) == ["Fargo", "Andor"])
+
+        clock.advance()
+        try library.edit(dark, title: "Dark", seasons: [10], status: .watching)
+        #expect(listing.series.map(\.title) == ["Fargo", "Andor", "Dark"])
+        listing.retake()
+        #expect(listing.series.map(\.title) == ["Dark", "Fargo", "Andor"])
+    }
+
+    /// Series already Watching before becoming Watching was activity have no stamp, and are
+    /// not given one: they wait below the rest until they are touched (ADR-0014).
+    @Test func aWatchingSeriesWithNoActivityIsListedBelowTheOnesWithSomeUntilTouched() throws {
+        let clock = TestClock()
+        let library = try Library.inMemory(now: clock.now)
+        try library.addTrackedSeries(title: "Andor", seasons: [12], status: .watching)
+        clock.advance()
+        let fargo = try library.addTrackedSeries(title: "Fargo", seasons: [10], status: .watching)
+        fargo.lastWatchedAt = nil
+        let listing = WatchingListing(library: library, orderStore: TestOrderStore())
+        #expect(listing.series.map(\.title) == ["Andor", "Fargo"])
+
+        clock.advance()
+        library.markNextEpisodeWatched(fargo)
+        listing.retake()
+
+        #expect(listing.series.map(\.title) == ["Fargo", "Andor"])
+    }
+
+    @Test func undoingAMisTappedFinishedTopsTheListingOnlyAtTheNextRetake() throws {
+        let clock = TestClock()
+        let library = try Library.inMemory(now: clock.now)
+        let andor = try library.addTrackedSeries(title: "Andor", seasons: [12], status: .watching)
+        clock.advance()
+        try library.addTrackedSeries(title: "Severance", seasons: [9], status: .watching)
+        let listing = WatchingListing(library: library, orderStore: TestOrderStore())
+
+        clock.advance()
+        listing.setStatus(.finished, on: andor)
+        listing.setStatus(.watching, on: andor)
+        #expect(listing.series.map(\.title) == ["Severance", "Andor"])
+        listing.retake()
+
+        #expect(listing.series.map(\.title) == ["Andor", "Severance"])
+    }
+
+    @Test func savingASeriesThatWasAlreadyWatchingIsNotActivity() throws {
+        let clock = TestClock()
+        let library = try Library.inMemory(now: clock.now)
+        let andor = try library.addTrackedSeries(title: "Andor", seasons: [12], status: .watching)
+        clock.advance()
+        try library.addTrackedSeries(title: "Severance", seasons: [9], status: .watching)
+        let listing = WatchingListing(library: library, orderStore: TestOrderStore())
+
+        clock.advance()
+        try library.edit(
+            andor,
+            title: "Andor!",
+            seasons: [12],
+            status: .watching,
+            position: Position(season: 1, episode: 3)
+        )
+        library.setStatus(.watching, on: andor)
+        listing.retake()
+
+        #expect(listing.series.map(\.title) == ["Severance", "Andor!"])
+    }
+
     // MARK: - Title
+
+    @Test func titleListsASeriesJustAddedInItsAlphabeticalPlace() throws {
+        let clock = TestClock()
+        let library = try Library.inMemory(now: clock.now)
+        try library.addTrackedSeries(title: "Andor", seasons: [12], status: .watching)
+        try library.addTrackedSeries(title: "Severance", seasons: [9], status: .watching)
+        let listing = WatchingListing(library: library, orderStore: TestOrderStore())
+        listing.order = .title
+
+        clock.advance()
+        try library.addTrackedSeries(title: "Fargo", seasons: [10], status: .watching)
+        listing.retake()
+
+        #expect(listing.series.map(\.title) == ["Andor", "Fargo", "Severance"])
+    }
 
     @Test func titleListsSeriesAlphabeticallyWhateverTheirStamps() throws {
         let orderStore = TestOrderStore()

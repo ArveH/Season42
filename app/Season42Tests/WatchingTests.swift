@@ -51,12 +51,12 @@ struct WatchingTests {
         #expect(series.position == Position(season: 1, episode: 1))
     }
 
-    @Test func markingAnEpisodeStampsTheWatchedAtDate() throws {
+    @Test func markingAnEpisodeStampsLastActivity() throws {
         let clock = TestClock()
         let library = try Library.inMemory(now: clock.now)
         let series = try library.addTrackedSeries(title: "Andor", seasons: [12], status: .watching)
 
-        #expect(series.lastWatchedAt == nil)
+        #expect(series.lastWatchedAt == TestClock.epoch)
 
         clock.advance()
         library.markNextEpisodeWatched(series)
@@ -144,7 +144,7 @@ struct WatchingTests {
         library.markNextEpisodeWatched(series)
 
         #expect(series.position == Position(season: 2, episode: 10))
-        #expect(series.lastWatchedAt == nil)
+        #expect(series.lastWatchedAt == TestClock.epoch)
     }
 
     @Test(arguments: [WatchStatus.finished, .waiting])
@@ -218,11 +218,11 @@ struct WatchingTests {
         #expect(series.position == nil)
     }
 
-    /// The stamp says when the user last moved through the series, and taking a watch back
-    /// is moving through it. Under a held-still Watching Order (ADR-0014) nothing moves on
+    /// The stamp says when the user last did something with the series, and taking a watch back
+    /// is doing something with it. Under a held-still Watching Order (ADR-0014) nothing moves on
     /// screen because of it, and the old rule that left the stamp alone left the series
     /// stamped with a watch the user had taken back.
-    @Test func unwatchingStampsTheWatchedAtDate() throws {
+    @Test func unwatchingStampsLastActivity() throws {
         let clock = TestClock()
         let library = try Library.inMemory(now: clock.now)
         let series = try library.addTrackedSeries(
@@ -246,7 +246,7 @@ struct WatchingTests {
 
         library.unwatchLastEpisode(series)
 
-        #expect(series.lastWatchedAt == nil)
+        #expect(series.lastWatchedAt == TestClock.epoch)
     }
 
     @Test func unwatchingATapThatEndedTheSeriesPutsTheQuestionAway() throws {
@@ -314,7 +314,7 @@ struct WatchingTests {
     }
 }
 
-/// A clock the tests move by hand, so watched-at stamps can be asserted exactly and
+/// A clock the tests move by hand, so activity stamps can be asserted exactly and
 /// ordering never depends on how fast two calls happen to run.
 @MainActor
 final class TestClock {

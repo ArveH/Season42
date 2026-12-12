@@ -27,7 +27,7 @@ A series the user has entered into the Library, including seasons, episode count
 _Avoid_: show, subscription, my series
 
 **Tracked Movie**:
-A movie the user has entered into the Library. Carries only a watched/unwatched state (a watchlist entry is simply an unwatched Tracked Movie), held as `isWatched`. Marking one watched stamps the date; un-marking corrects the state and leaves the stamp alone — unlike taking back an episode of a Tracked Series, which stamps its Watched At (ADR-0014).
+A movie the user has entered into the Library. Carries only a watched/unwatched state (a watchlist entry is simply an unwatched Tracked Movie), held as `isWatched`. Marking one watched stamps the date; un-marking corrects the state and leaves the stamp alone — unlike taking back an episode of a Tracked Series, which stamps its Last Activity (ADR-0014).
 
 **Description**:
 What a Tracked Series or Tracked Movie is about, typed by the user or copied in from a search
@@ -43,20 +43,22 @@ _Avoid_: state, watch state
 The season and episode of a Tracked Series the user has most recently watched.
 _Avoid_: progress, bookmark
 
-**Watched At**:
-The moment the user last moved through a Tracked Series. Stamped both by an advance of the
-Position and by taking one back, because both are the user working on that series: the question
-the stamp answers is "when did I last touch this", not "when did I last see an episode"
-(ADR-0014). One of the two Watching Orders they can choose between, and no longer the only order
-there is. Carried in code as `lastWatchedAt`, which is now narrower than what it holds.
+**Last Activity**:
+The moment the user last did something with a Tracked Series they are watching: advanced the
+Position, took a watch back, or made its Status Watching — by adding it as Watching or by setting
+it there from any other Status, undoing a mis-tapped Finished included. The question it answers is
+"when did I last touch this", not "when did I last see an episode" (ADR-0014), so a series never
+watched can have one. Other edits are not activity, a Position corrected in the form among them;
+nor is setting a Status other than Watching. One of the two Watching Orders the user can choose
+between, where it is called Recent. Carried in code as `lastWatchedAt`, which is narrower than
+what it holds.
 
 A Tracked Movie's `watchedAt` is a different idea wearing a similar name: when the movie was
-watched, a fact about the film rather than a record of progress, and left alone by an un-mark as
-it always was. The two parted company when a series' stamp became the latter.
-_Avoid_: last seen, watch history, last updated
+watched, a fact about the film rather than a record of activity, and left alone by an un-mark.
+_Avoid_: Watched At (its former name), last watched, last seen, watch history, last updated
 
 **Watching Order**:
-How the Watching tab lists the series the user is watching: by Watched At or by Title, whichever
+How the Watching tab lists the series the user is watching: by Last Activity or by Title, whichever
 of the two they picked, remembered between launches, shared with the Watch App, and shown as the two of them side by side so
 the one in force is readable without tapping. Taken as a snapshot and held still — marking an
 episode watched, taking one back, or editing a series moves nothing on screen. It is re-taken
@@ -90,13 +92,13 @@ _Avoid_: stale row, ghost, orphan
 The companion app on the user's Apple Watch: the Watching tab and nothing else — its Watching
 listing and the Waiting listing below it, in whichever Watching Order the user picked on the
 phone. What it does to a Tracked Series is what a Watching row on the phone does: mark the next
-episode watched and take the last one back, by the same rules and stamping Watched At the same
+episode watched and take the last one back, by the same rules and stamping Last Activity the same
 way — and, once the Position is at the last known episode, answer Finished or Waiting, with
-Back to Watching on the Lapsed Row that leaves. Nothing else about a series is edited there, and
-nothing is searched, added or deleted from it; no Tracked Movie is drawn on it. A series lapsed
-by a change made on the iPhone is not a Lapsed Row on the Watch App: it is left out at once,
+Back to Watching, itself activity, on the Lapsed Row that leaves. Nothing else about a series is
+edited there, and nothing is searched, added or deleted from it; no Tracked Movie is drawn on it.
+A series lapsed by a change made on the iPhone is not a Lapsed Row on the Watch App: it is left out at once,
 from the Waiting listing too until the next re-take sweeps it there.
-_Avoid_: watch (lowercase, for the app — it collides with Watching, watched and Watched At),
+_Avoid_: watch (lowercase, for the app — it collides with Watching and watched),
 wrist app, watch extension
 
 **Appearance**:
