@@ -30,6 +30,11 @@ struct WatchingListView: View {
     var body: some View {
         NavigationStack {
             content
+                // Nothing stays over the rows as they scroll: not the band watchOS dims them
+                // under, and not the clock, which would be drawn straight on top of them.
+                // Hiding the navigation bar leaves the clock up; only this modifier takes it away.
+                .scrollEdgeEffectHidden(for: .top)
+                ._statusBarHidden()
         }
         // The listing is re-taken when the app launches and whenever it comes to the front,
         // and held still otherwise. There is no picker here, so each re-take also takes up
