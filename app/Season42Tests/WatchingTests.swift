@@ -219,7 +219,7 @@ struct WatchingTests {
     }
 
     /// The stamp says when the user last did something with the series, and taking a watch back
-    /// is moving through it. Under a held-still Watching Order (ADR-0014) nothing moves on
+    /// is doing something with it. Under a held-still Watching Order (ADR-0014) nothing moves on
     /// screen because of it, and the old rule that left the stamp alone left the series
     /// stamped with a watch the user had taken back.
     @Test func unwatchingStampsLastActivity() throws {

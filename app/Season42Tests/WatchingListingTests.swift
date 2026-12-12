@@ -116,6 +116,25 @@ struct WatchingListingTests {
         #expect(listing.series.map(\.title) == ["Dark", "Fargo", "Andor"])
     }
 
+    /// Series already Watching before becoming Watching was activity have no stamp, and are
+    /// not given one: they wait below the rest until they are touched (ADR-0014).
+    @Test func aWatchingSeriesWithNoActivityIsListedBelowTheOnesWithSomeUntilTouched() throws {
+        let clock = TestClock()
+        let library = try Library.inMemory(now: clock.now)
+        try library.addTrackedSeries(title: "Andor", seasons: [12], status: .watching)
+        clock.advance()
+        let fargo = try library.addTrackedSeries(title: "Fargo", seasons: [10], status: .watching)
+        fargo.lastWatchedAt = nil
+        let listing = WatchingListing(library: library, orderStore: TestOrderStore())
+        #expect(listing.series.map(\.title) == ["Andor", "Fargo"])
+
+        clock.advance()
+        library.markNextEpisodeWatched(fargo)
+        listing.retake()
+
+        #expect(listing.series.map(\.title) == ["Fargo", "Andor"])
+    }
+
     @Test func undoingAMisTappedFinishedTopsTheListingOnlyAtTheNextRetake() throws {
         let clock = TestClock()
         let library = try Library.inMemory(now: clock.now)

@@ -50,8 +50,8 @@ it there from any other Status, undoing a mis-tapped Finished included. The ques
 "when did I last touch this", not "when did I last see an episode" (ADR-0014), so a series never
 watched can have one. Other edits are not activity, a Position corrected in the form among them;
 nor is setting a Status other than Watching. One of the two Watching Orders the user can choose
-between, where it is called Recent. Carried in code as `lastWatchedAt` and in the Library export
-as `watchedAt`, both narrower than what they hold.
+between, where it is called Recent. Carried in code as `lastWatchedAt`, which is narrower than
+what it holds.
 
 A Tracked Movie's `watchedAt` is a different idea wearing a similar name: when the movie was
 watched, a fact about the film rather than a record of activity, and left alone by an un-mark.
@@ -94,9 +94,9 @@ listing and the Waiting listing below it, in whichever Watching Order the user p
 phone. What it does to a Tracked Series is what a Watching row on the phone does: mark the next
 episode watched and take the last one back, by the same rules and stamping Last Activity the same
 way — and, once the Position is at the last known episode, answer Finished or Waiting, with
-Back to Watching, itself activity, on the Lapsed Row that leaves. Nothing else about a series is edited there, and
-nothing is searched, added or deleted from it; no Tracked Movie is drawn on it. A series lapsed
-by a change made on the iPhone is not a Lapsed Row on the Watch App: it is left out at once,
+Back to Watching, itself activity, on the Lapsed Row that leaves. Nothing else about a series is
+edited there, and nothing is searched, added or deleted from it; no Tracked Movie is drawn on it.
+A series lapsed by a change made on the iPhone is not a Lapsed Row on the Watch App: it is left out at once,
 from the Waiting listing too until the next re-take sweeps it there.
 _Avoid_: watch (lowercase, for the app — it collides with Watching and watched),
 wrist app, watch extension

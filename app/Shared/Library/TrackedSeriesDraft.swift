@@ -5,8 +5,9 @@ import Foundation
 ///
 /// It carries no rules — every one of them is `Library`'s, and a draft that breaks one is
 /// refused there. Nor is it what is stored: what the app stamps rather than the user
-/// types, `addedAt` and `lastWatchedAt`, is no part of a draft, which is why an edit can
-/// rewrite a series from one without disturbing either.
+/// types, `addedAt` and `lastWatchedAt`, is no part of a draft, so nothing the user types
+/// can rewrite either. A draft can still lead `Library` to stamp `lastWatchedAt`, by making
+/// the Status Watching.
 ///
 /// Because an edit rewrites the series whole, a field left at its default here is a field
 /// cleared on the series — the same bargain the form makes when a toggle is turned off.
