@@ -30,15 +30,15 @@ struct StreamingServiceMergeTests {
         let library = try Library.inMemory()
         let merged = try library.service("Netflix")
         let target = try library.service("Netflix Norge")
-        let series = try library.addTrackedSeries(
+        try library.addTrackedSeries(
             title: "Dark", seasons: [10], status: .finished, streamingService: merged
         )
-        let movie = try library.addTrackedMovie(title: "Roma", streamingService: merged).entry
+        try library.addTrackedMovie(title: "Roma", streamingService: merged)
 
         library.mergeStreamingService(merged, into: target)
 
-        #expect(series.streamingService?.name == "Netflix Norge")
-        #expect(movie.streamingService?.name == "Netflix Norge")
+        #expect(library.trackedSeries.first?.streamingService?.name == "Netflix Norge")
+        #expect(library.trackedMovies.first?.streamingService?.name == "Netflix Norge")
         #expect(library.entryCount(of: target) == 2)
     }
 
@@ -51,7 +51,7 @@ struct StreamingServiceMergeTests {
 
         library.mergeStreamingService(merged, into: target)
 
-        #expect(target.logo == .logo)
+        #expect(library.streamingServices.first?.logo == .logo)
     }
 
     @Test func aTargetWithALogoKeepsItsOwn() throws {
@@ -61,7 +61,7 @@ struct StreamingServiceMergeTests {
 
         library.mergeStreamingService(merged, into: target)
 
-        #expect(target.logo == .otherLogo)
+        #expect(library.streamingServices.first?.logo == .otherLogo)
     }
 
     @Test func theTargetKeepsItsOwnName() throws {
@@ -71,7 +71,7 @@ struct StreamingServiceMergeTests {
 
         library.mergeStreamingService(merged, into: target)
 
-        #expect(target.name == "Netflix Norge")
+        #expect(library.streamingServices.first?.name == "Netflix Norge")
     }
 
     // MARK: - Nothing to move
@@ -81,7 +81,7 @@ struct StreamingServiceMergeTests {
         let merged = try library.service("Netflix")
         let target = try library.service("Netflix Norge")
         let other = try library.service("NRK TV")
-        let series = try library.addTrackedSeries(
+        try library.addTrackedSeries(
             title: "Skam", seasons: [10], status: .finished, streamingService: other
         )
 
@@ -89,7 +89,7 @@ struct StreamingServiceMergeTests {
 
         #expect(library.streamingServices.map(\.name) == ["Netflix Norge", "NRK TV"])
         #expect(library.entryCount(of: target) == 0)
-        #expect(series.streamingService?.name == "NRK TV")
+        #expect(library.trackedSeries.first?.streamingService?.name == "NRK TV")
     }
 
     @Test func mergingAServiceIntoItselfChangesNothing() throws {

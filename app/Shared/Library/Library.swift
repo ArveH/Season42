@@ -244,7 +244,10 @@ final class Library {
     /// than deleted: cancelling a subscription says nothing about what the user tracks
     /// (ADR-0006). The UI is what tells them how many first — `entryCount(of:)` counts them.
     func deleteStreamingService(_ service: StreamingService) {
-        guard let service = current(service) else { return }
+        guard let onScreen = current(service) else { return }
+        _ = onScreen.logo
+        startFreshContext()
+        guard let service = current(onScreen) else { return }
         context.delete(service)
         save()
     }
@@ -260,13 +263,22 @@ final class Library {
     /// Merging a service into itself does nothing, as does merging when either was deleted
     /// on another device while the sheet was open (ADR-0024).
     func mergeStreamingService(_ service: StreamingService, into target: StreamingService) {
-        guard let service = current(service), let target = current(target) else { return }
         let id = service.persistentModelID
-        guard id != target.persistentModelID else { return }
-        for series in trackedSeries where series.streamingService?.persistentModelID == id {
+        guard id != target.persistentModelID,
+              let onScreen = current(service), current(target) != nil
+        else { return }
+        _ = onScreen.logo
+        startFreshContext()
+        // Re-taken from the fresh context, like the two services: the listings still hold
+        // objects from the one before.
+        guard let service = current(onScreen), let target = current(target),
+              let allSeries = try? context.fetch(FetchDescriptor<TrackedSeries>()),
+              let allMovies = try? context.fetch(FetchDescriptor<TrackedMovie>())
+        else { return }
+        for series in allSeries where series.streamingService?.persistentModelID == id {
             series.streamingService = target
         }
-        for movie in trackedMovies where movie.streamingService?.persistentModelID == id {
+        for movie in allMovies where movie.streamingService?.persistentModelID == id {
             movie.streamingService = target
         }
         if target.logo == nil {
@@ -404,10 +416,16 @@ final class Library {
     func delete(_ entry: LibraryEntry) {
         switch entry {
         case .series(let series):
-            guard let series = current(series) else { return }
+            guard let onScreen = current(series) else { return }
+            _ = onScreen.poster
+            startFreshContext()
+            guard let series = current(onScreen) else { return }
             context.delete(series)
         case .movie(let movie):
-            guard let movie = current(movie) else { return }
+            guard let onScreen = current(movie) else { return }
+            _ = onScreen.poster
+            startFreshContext()
+            guard let movie = current(onScreen) else { return }
             context.delete(movie)
         }
         save()
@@ -537,8 +555,19 @@ final class Library {
 
     /// Swaps in a fresh context and re-reads from it, when iCloud has brought in a change.
     private func syncLanded() {
-        context = ModelContext(container)
+        startFreshContext()
         reload()
+    }
+
+    /// Leaves the objects the views hold behind in the context they came from.
+    ///
+    /// Every delete starts with this, so that the object it deletes is one no view was ever
+    /// handed. A row can be drawn again while it animates away, and SwiftData ends the app
+    /// when a deleted object is read for something it has let go of (ADR-0024). The caller
+    /// reads the row's Poster or Logo first: its bytes are fetched only when asked for, and
+    /// after the delete there is nothing left to fetch.
+    private func startFreshContext() {
+        context = ModelContext(container)
     }
 
     private func reload() {

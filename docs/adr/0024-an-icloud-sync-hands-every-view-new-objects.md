@@ -6,7 +6,7 @@ amends how [ADR-0018](0018-a-number-a-view-draws-is-counted-off-the-librarys-lis
 When iCloud brings in a change, the Library starts a fresh `ModelContext` and re-takes its
 listings from it, so every view is handed new model objects and draws again. The Library's own
 writes keep the context they have: they go through the models' setters, and views are already
-told about them.
+told about them. The exception is a delete, which starts a fresh context too (below).
 
 **A merged change cannot say it happened.** Since #148 the Library re-reads on
 `NSPersistentStoreRemoteChange`, and the values it reads back are fresh. But the fetch hands back
@@ -21,6 +21,13 @@ The swap happens on every remote-change notification, without asking which store
 posted it. If the Library's own saves turn out to post one too, the cost is a fetch and a redraw,
 and rows keep their place because they are keyed by persistent ID. It is filtered only if that
 cost is ever visible.
+
+**A delete starts a fresh context as well.** A row can be drawn again while it animates away, off
+the object it was handed before the delete. SwiftData ends the app when a deleted object is asked
+for a value it has let go of, a Poster or a Logo above all, and having read the value beforehand
+does not help. So deleting an entry, and deleting or merging a Streaming Service, reads the
+picture, starts a fresh context, and deletes the object found there, which no view was ever
+handed. The leaving row's object is never deleted itself and stays readable.
 
 ## Considered Options
 
