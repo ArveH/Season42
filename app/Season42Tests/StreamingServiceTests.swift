@@ -115,27 +115,27 @@ struct StreamingServiceTests {
     @Test func deletingAServiceLeavesTheEntriesThatNamedItWithNoService() throws {
         let library = try Library.inMemory()
         let service = try library.addStreamingService(name: "Viaplay")
-        let series = try library.addTrackedSeries(
+        try library.addTrackedSeries(
             title: "Occupied",
             seasons: [8],
             status: .watching,
             streamingService: service
         )
-        let movie = try library.addTrackedMovie(title: "The Wave", streamingService: service).entry
+        try library.addTrackedMovie(title: "The Wave", streamingService: service)
 
         library.deleteStreamingService(service)
 
         #expect(library.streamingServices.isEmpty)
         #expect(library.entries.count == 2)
-        #expect(series.streamingService == nil)
-        #expect(movie.streamingService == nil)
+        #expect(try #require(library.trackedSeries.first).streamingService == nil)
+        #expect(try #require(library.trackedMovies.first).streamingService == nil)
     }
 
     @Test func deletingAServiceLeavesTheEntriesOnOtherServicesAlone() throws {
         let library = try Library.inMemory()
         let viaplay = try library.addStreamingService(name: "Viaplay")
         let netflix = try library.addStreamingService(name: "Netflix")
-        let series = try library.addTrackedSeries(
+        try library.addTrackedSeries(
             title: "Dark",
             seasons: [10],
             status: .finished,
@@ -144,7 +144,7 @@ struct StreamingServiceTests {
 
         library.deleteStreamingService(viaplay)
 
-        #expect(series.streamingService === netflix)
+        #expect(library.trackedSeries.first?.streamingService?.name == netflix.name)
     }
 
     /// What the tab shows beside a service, and what its delete confirmation counts.
@@ -288,7 +288,7 @@ struct StreamingServiceTests {
     @Test func deletingAServiceWithALogoStillLeavesItsEntriesWithNoService() throws {
         let library = try Library.inMemory()
         let service = try library.addStreamingService(name: "Netflix", logo: .logo)
-        let series = try library.addTrackedSeries(
+        try library.addTrackedSeries(
             title: "Dark",
             seasons: [10],
             status: .finished,
@@ -299,7 +299,7 @@ struct StreamingServiceTests {
         library.deleteStreamingService(service)
 
         #expect(library.streamingServices.isEmpty)
-        #expect(series.streamingService == nil)
+        #expect(try #require(library.trackedSeries.first).streamingService == nil)
     }
 
     /// Nothing about a Logo is on disk beyond the bytes, so a store written before there
