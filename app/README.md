@@ -47,6 +47,24 @@ xcodebuild -project Season42.xcodeproj -scheme "Season42 Watch" \
 
 Running it needs a watchOS simulator runtime (`xcodebuild -downloadPlatform watchOS`). It shows "iCloud is off" until the simulated watch is signed in to iCloud.
 
+## Install on your iPhone and Apple Watch
+
+```sh
+./bin/install.sh     # from the repo root
+```
+
+It builds whatever is checked out and installs it on the paired iPhone and Apple Watch, over the copy already there, so the Library stays. It needs `jq`, and your team in `Local.xcconfig`.
+
+The build number is the commit count (`git rev-list --count HEAD`), so Settings ▸ About reads `1.0 (197)`. To find the commit behind a build number that came from `main`:
+
+```sh
+git log --first-parent --format=%h main | while read c; do
+  [ "$(git rev-list --count $c)" = 197 ] && git log -1 --oneline $c
+done
+```
+
+A build run from Xcode keeps the project's own `CURRENT_PROJECT_VERSION`, and reads `1.0 (1)`.
+
 ## Run in the simulator
 
 ```sh
